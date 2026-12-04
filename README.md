@@ -48,7 +48,8 @@ Funktionen.
 
 1. `MODULE_VERSION` in `anifilter_mediaforge/__init__.py` erhöhen.
 2. `python tools/build_mfmod.py --out AniFilter-MediaForge-<version>.mfmod` ausführen,
-   `index-all.json` (Version, `download_url`, `sha256`, `size`) und `SHA256SUMS.txt`
+   `index.json` und `index-all.json` (Version, `download_url`, `sha256`, `size`) sowie
+   `SHA256SUMS.txt`
    anpassen, alles auf `main` pushen.
 3. Tag pushen, z. B. `git tag v1.0.5 && git push origin v1.0.5`.
 

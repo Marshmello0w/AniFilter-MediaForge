@@ -70,6 +70,21 @@ def check(tag: str) -> Path:
     if entry.get("version") != version:
         errors.append(f"index-all.json version {entry.get('version')} != MODULE_VERSION {version}")
 
+    # index.json is what MediaForge reads while "allow unverified modules" is off;
+    # it must offer the same package as index-all.json.
+    reviewed = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
+    reviewed_entry = next(
+        (m for m in reviewed.get("modules", []) if m.get("id") == "anifilter_mediaforge"), None
+    )
+    if not reviewed_entry:
+        errors.append("index.json has no anifilter_mediaforge entry")
+    else:
+        for key in ("version", "download_url", "sha256", "size"):
+            if reviewed_entry.get(key) != entry.get(key):
+                errors.append(
+                    f"index.json {key} {reviewed_entry.get(key)!r} != index-all.json {entry.get(key)!r}"
+                )
+
     package = ROOT / entry.get("download_url", "")
     expected_name = f"AniFilter-MediaForge-{version}.mfmod"
     if package.name != expected_name:

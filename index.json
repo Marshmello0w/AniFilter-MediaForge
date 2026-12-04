@@ -1,6 +1,29 @@
 {
   "store_api": 1,
   "name": "AniFilter MediaForge Repository",
-  "updated_at": "2026-08-28T23:08:09Z",
-  "modules": []
+  "updated_at": "2026-12-04T13:05:09Z",
+  "modules": [
+    {
+      "id": "anifilter_mediaforge",
+      "folder": "anifilter_mediaforge",
+      "name": "AniFilter",
+      "version": "1.0.4",
+      "author": "Marshmello0w",
+      "trust": "unverified",
+      "description": {
+        "de": "Erweiterte AniWorld-Genre- und Altersfilter mit deutschen Neuerscheinungen.",
+        "en": "Advanced AniWorld genre and age filters with German release tracking."
+      },
+      "api_version": 1,
+      "min_app_version": "1.5.0",
+      "max_app_version": "",
+      "requirements": [],
+      "license": "",
+      "source_url": "https://github.com/Marshmello0w/AniFilter-MediaForge",
+      "repo_url": "https://github.com/Marshmello0w/AniFilter-MediaForge",
+      "download_url": "AniFilter-MediaForge-1.0.4.mfmod",
+      "sha256": "0ce3a8a0af6ba4eaef6e5ab9709bce5e436ef73b9e9b749b2c6d3c4dc2af2268",
+      "size": 25883
+    }
+  ]
 }
