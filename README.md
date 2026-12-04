@@ -43,3 +43,16 @@ Das Modul liest öffentliche Katalog- und Metadaten von AniWorld. Es erweitert
 MediaForges eingebauten AniWorld-Provider nicht und führt keine TMDB-Abfragen
 durch. Queue, Auto-Sync, Benutzerrechte und Altersgrenzen bleiben MediaForge-
 Funktionen.
+
+## Release erstellen
+
+1. `MODULE_VERSION` in `anifilter_mediaforge/__init__.py` erhöhen.
+2. `python tools/build_mfmod.py --out AniFilter-MediaForge-<version>.mfmod` ausführen,
+   `index-all.json` (Version, `download_url`, `sha256`, `size`) und `SHA256SUMS.txt`
+   anpassen, alles auf `main` pushen.
+3. Tag pushen, z. B. `git tag v1.0.5 && git push origin v1.0.5`.
+
+GitHub Actions (`.github/workflows/release.yml`) führt dann die Tests aus, prüft,
+dass Tag, Modulversion, `index-all.json`, `SHA256SUMS.txt` und das eingecheckte
+`.mfmod` zusammenpassen und das Paket exakt dem Quellcode entspricht, und
+veröffentlicht anschließend das GitHub Release mit dem `.mfmod`.

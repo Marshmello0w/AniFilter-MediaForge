@@ -1,0 +1,65 @@
+name: Build and release
+
+# Push a tag like v1.0.4 to test, verify and publish that version.
+# Manual runs (Actions tab -> Run workflow) only test and verify; they never publish.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify package against source and index
+        run: python tools/build_mfmod.py --check "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+
+      - name: Rebuild package from source (artifact)
+        run: python tools/build_mfmod.py
+
+      - name: Collect release files
+        run: |
+          VERSION=$(python -c "import json;print(json.load(open('index-all.json'))['modules'][0]['version'])")
+          mkdir -p release
+          cp "AniFilter-MediaForge-${VERSION}.mfmod" release/
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AniFilter-MediaForge-${{ env.VERSION }}
+          path: release/*.mfmod
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" release/*.mfmod \
+            --repo "${{ github.repository }}" \
+            --title "${{ github.ref_name }}" \
+            --verify-tag \
+            --generate-notes
