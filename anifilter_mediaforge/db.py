@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-PARSER_VERSION = 1
+# 2: AniWorld relaunch (late 2026) - new poster URLs, own detail parser.
+PARSER_VERSION = 2
 _CANONICAL_FSK_LEVELS = {0, 6, 12, 16, 18}
 try:
     _BERLIN = ZoneInfo("Europe/Berlin")
@@ -45,6 +46,10 @@ def normalize_poster_url(value) -> str:
         return ""
     if raw.startswith("/api/img?"):
         return raw
+    if "/public/img/cover/" in raw:
+        # Pre-relaunch AniWorld cover paths now answer 404; show the placeholder
+        # until the rescan (PARSER_VERSION 2) stores the new /media/images URL.
+        return ""
     second_http = min(
         (pos for pos in (raw.find("https://", 8), raw.find("http://", 7)) if pos >= 0),
         default=-1,
@@ -520,7 +525,7 @@ class Store:
             groups[group].append(
                 {
                     "slug": row["anime_slug"], "title": row["title"], "url": row["url"],
-                    "poster_url": row["poster_url"], "age_rating": row["age_rating"],
+                    "poster_url": normalize_poster_url(row["poster_url"]), "age_rating": row["age_rating"],
                     "genres": _loads(row["genres_json"]), "released_on": row["released_on"],
                     "season": row["season"], "episode": row["episode"],
                     "episode_url": row["episode_url"], "group": group,

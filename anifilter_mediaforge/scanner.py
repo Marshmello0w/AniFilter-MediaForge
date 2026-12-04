@@ -7,7 +7,15 @@ from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
 from .db import Store
-from .parsers import BASE_URL, merge_catalogues, parse_catalogue, parse_german_releases, slug_from_url
+from .parsers import (
+    BASE_URL,
+    merge_catalogues,
+    parse_catalogue,
+    parse_german_releases,
+    parse_series_detail,
+    series_url,
+    slug_from_url,
+)
 
 _worker = None
 _worker_lock = threading.Lock()
@@ -145,13 +153,15 @@ class Scanner:
                         {
                             "slug": slug, "title": row.get("title") or slug,
                             "aliases": [v.strip() for v in (row.get("alt") or "").split(",") if v.strip()],
-                            "genres": [], "url": (row.get("url") or "").rstrip("/"),
+                            "genres": [], "url": series_url(slug, BASE_URL),
                         }
                     )
         except Exception:
             self.app.logger.debug("[AniFilter] MediaForge catalogue not ready", exc_info=True)
 
-        genre_catalogue = parse_catalogue(self._http_get(f"{BASE_URL}/animes"), BASE_URL)
+        # Since the late-2026 relaunch /animes defaults to the alphabet view; the
+        # genre grouping lives at /animes?by=genre (/animes-alphabet redirects).
+        genre_catalogue = parse_catalogue(self._http_get(f"{BASE_URL}/animes?by=genre"), BASE_URL)
         if len(alphabet) < 100:
             alphabet = parse_catalogue(self._http_get(f"{BASE_URL}/animes-alphabet"), BASE_URL)
         if len(genre_catalogue) < 100 or len(alphabet) < 100:
@@ -176,31 +186,13 @@ class Scanner:
             return
         self.gate.wait(interval, self.stop_event)
         try:
-            from ....models.aniworld_to.series import AniworldSeries
-
-            class AniFilterSeries(AniworldSeries):
-                is_valid_aniworld_series_url = staticmethod(is_supported_aniworld_series_url)
-
-            series = AniFilterSeries(url=item["url"])
-            title = series.title
-            if not title:
-                raise ValueError(getattr(series, "page_problem", None) or "AniWorld detail page has no title")
-            self.store.save_detail(
-                item["slug"],
-                {
-                    "title": title,
-                    "description": series.description,
-                    "poster_url": series.poster_url,
-                    "release_year": series.release_year,
-                    "age_rating": series.age_rating,
-                    "rating": series.rating,
-                    "directors": series.directors,
-                    "actors": series.actors,
-                    "producer": series.producer,
-                    "country": series.country,
-                    "genres": series.genres,
-                },
-            )
+            # Own parser: MediaForge's AniworldSeries parser predates AniWorld's
+            # late-2026 relaunch and returns no poster, genres or FSK for the new
+            # layout, which would wipe the filter data on every rescan.
+            detail = parse_series_detail(self._http_get(item["url"]), BASE_URL)
+            if not detail["title"]:
+                raise ValueError("AniWorld detail page has no title")
+            self.store.save_detail(item["slug"], detail)
         except Exception as exc:
             message = str(exc)
             self.store.mark_scan_error(item["slug"], message)

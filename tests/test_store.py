@@ -63,8 +63,13 @@ class StoreTests(unittest.TestCase):
 
     def test_existing_poster_urls_are_normalized_without_rescan(self):
         self.assertEqual(
-            normalize_poster_url("/public/img/cover/show.png"),
-            "https://aniworld.to/public/img/cover/show.png",
+            normalize_poster_url("/media/images/channel/tablet/show-abc123?format=jpg"),
+            "https://aniworld.to/media/images/channel/tablet/show-abc123?format=jpg",
+        )
+        # Pre-relaunch cover paths answer 404 now; they become the placeholder.
+        self.assertEqual(normalize_poster_url("/public/img/cover/show.png"), "")
+        self.assertEqual(
+            normalize_poster_url("https://aniworld.to/public/img/cover/show-stream-cover-x_220x330.jpg"), ""
         )
         self.assertEqual(
             normalize_poster_url("https://aniworld.tohttps://cdn.aniworld.to/show.webp"),
