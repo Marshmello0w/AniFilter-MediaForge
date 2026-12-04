@@ -1,12 +1,12 @@
 {
   "store_api": 1,
-  "name": "AniFilter MediaForge Repository",
-  "updated_at": "2026-12-04T13:05:09Z",
+  "name": "AniFilter MediaForge Repository (Dev)",
+  "updated_at": "2026-12-04T13:30:42Z",
   "modules": [
     {
-      "id": "anifilter_mediaforge",
-      "folder": "anifilter_mediaforge",
-      "name": "AniFilter",
+      "id": "anifilter_mediaforge_dev",
+      "folder": "anifilter_mediaforge_dev",
+      "name": "AniFilter (Dev)",
       "version": "1.0.4",
       "author": "Marshmello0w",
       "trust": "unverified",
@@ -21,9 +21,9 @@
       "license": "",
       "source_url": "https://github.com/Marshmello0w/AniFilter-MediaForge",
       "repo_url": "https://github.com/Marshmello0w/AniFilter-MediaForge",
-      "download_url": "AniFilter-MediaForge-1.0.4.mfmod",
-      "sha256": "0ce3a8a0af6ba4eaef6e5ab9709bce5e436ef73b9e9b749b2c6d3c4dc2af2268",
-      "size": 25883
+      "download_url": "AniFilter-MediaForge-Dev-1.0.4.mfmod",
+      "sha256": "e6cacc5e3d6ec1975b7bf3a92462e9a56a9db7e23886c9afc9881d7eea6c9a71",
+      "size": 25996
     }
   ]
 }

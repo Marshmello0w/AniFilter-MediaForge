@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, redirect, render_template, request, url_for
 
-from . import ENABLED_KEY
+from . import ENABLED_KEY, MODULE_ID
 from .db import Store
 from ..registry import module_admin_required
 
 bp = Blueprint(
-    "anifilter_mediaforge",
+    MODULE_ID,
     __name__,
     template_folder="templates",
     static_folder="static",
-    static_url_path="/thirdparties/anifilter_mediaforge/static",
+    static_url_path=f"/thirdparties/{MODULE_ID}/static",
 )
 
 
@@ -45,7 +45,7 @@ def _with_proxied_poster(item):
 def index():
     if not _enabled():
         return redirect(url_for("index"))
-    return render_template("anifilter.html")
+    return render_template("anifilter.html", module_id=MODULE_ID)
 
 
 @bp.route("/api/anifilter/catalogue")

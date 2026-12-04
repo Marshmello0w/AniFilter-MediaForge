@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
+from . import MODULE_ID
 from .db import Store
 from .parsers import (
     BASE_URL,
@@ -211,11 +212,11 @@ class Scanner:
                 "pending": status["pending"], "errors": status["errors"],
             }
             if mode == "working":
-                wr.working("anifilter_mediaforge", detail=detail, extra=extra)
+                wr.working(MODULE_ID, detail=detail, extra=extra)
             elif mode == "error":
-                wr.fail("anifilter_mediaforge", detail, extra=extra)
+                wr.fail(MODULE_ID, detail, extra=extra)
             else:
-                wr.idle("anifilter_mediaforge", extra=extra)
+                wr.idle(MODULE_ID, extra=extra)
         except Exception:
             pass
 

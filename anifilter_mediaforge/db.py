@@ -8,6 +8,8 @@ from pathlib import Path
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from . import MODULE_ID
+
 # 2: AniWorld relaunch (late 2026) - new poster URLs, own detail parser.
 PARSER_VERSION = 2
 _CANONICAL_FSK_LEVELS = {0, 6, 12, 16, 18}
@@ -69,9 +71,9 @@ def default_db_path() -> Path:
     try:
         from ..registry import module_data_dir
 
-        return module_data_dir("anifilter_mediaforge") / "anifilter.sqlite"
+        return module_data_dir(MODULE_ID) / "anifilter.sqlite"
     except Exception:
-        return Path.home() / ".mediaforge" / "module_data" / "anifilter_mediaforge" / "anifilter.sqlite"
+        return Path.home() / ".mediaforge" / "module_data" / MODULE_ID / "anifilter.sqlite"
 
 
 class Store:

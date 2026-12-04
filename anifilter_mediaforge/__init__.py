@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-MODULE_NAME = "AniFilter"
+MODULE_NAME = "AniFilter (Dev)"
 MODULE_DESCRIPTION = "Advanced AniWorld genre and age filters with German release tracking."
 MODULE_DESCRIPTION_DE = "Erweiterte AniWorld-Genre- und Altersfilter mit deutschen Neuerscheinungen."
 MODULE_AUTHOR = "Marshmello0w"
@@ -10,7 +10,7 @@ MODULE_API_VERSION = 1
 MODULE_MIN_APP_VERSION = "1.5.0"
 MODULE_MAX_APP_VERSION = ""
 MODULE_REQUIREMENTS = ()
-MODULE_ID = "anifilter_mediaforge"
+MODULE_ID = "anifilter_mediaforge_dev"
 MODULE_HOMEPAGE = "https://github.com/Marshmello0w/AniFilter-MediaForge"
 MODULE_LICENSE = ""
 
@@ -36,7 +36,7 @@ def register(app) -> None:
     register_thirdparty(
         item_id=ITEM_ID,
         label="AniFilter",
-        endpoint="anifilter_mediaforge.index",
+        endpoint=f"{MODULE_ID}.index",
         icon_svg=_ICON,
         enabled_setting_key=ENABLED_KEY,
         description=(
@@ -47,7 +47,7 @@ def register(app) -> None:
         enable_desc="Fügt AniFilter unter Entdecken hinzu und startet den fortsetzbaren Metadaten-Scan.",
         section="discover",
         settings_host="integrations",
-        settings_tab="anifilter_mediaforge",
+        settings_tab=MODULE_ID,
         settings_tab_label="AniFilter",
         overview_description="Mehrfach-Genre-, Negativ- und FSK-Filter für AniWorld.",
         overview_icon_svg=_ICON,

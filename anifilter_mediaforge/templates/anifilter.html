@@ -2,8 +2,8 @@
 {% block title %}AniFilter — MediaForge{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='mf_components.css') }}">
-<link rel="stylesheet" href="{{ url_for('anifilter_mediaforge.static', filename='tokens.css') }}">
-<link rel="stylesheet" href="{{ url_for('anifilter_mediaforge.static', filename='anifilter.css') }}">
+<link rel="stylesheet" href="{{ url_for(module_id ~ '.static', filename='tokens.css') }}">
+<link rel="stylesheet" href="{{ url_for(module_id ~ '.static', filename='anifilter.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -112,10 +112,10 @@
 
 <script>
 window.ANIFILTER_CONFIG = {
-  catalogue: {{ url_for('anifilter_mediaforge.api_catalogue')|tojson }},
-  animeBase: {{ url_for('anifilter_mediaforge.api_anime', slug='__slug__')|tojson }},
-  releases: {{ url_for('anifilter_mediaforge.api_releases')|tojson }},
-  status: {{ url_for('anifilter_mediaforge.api_status')|tojson }}
+  catalogue: {{ url_for(module_id ~ '.api_catalogue')|tojson }},
+  animeBase: {{ url_for(module_id ~ '.api_anime', slug='__slug__')|tojson }},
+  releases: {{ url_for(module_id ~ '.api_releases')|tojson }},
+  status: {{ url_for(module_id ~ '.api_status')|tojson }}
 };
 </script>
 {% endblock %}
@@ -124,5 +124,5 @@ window.ANIFILTER_CONFIG = {
 {# AniFilter cards open the exact same native series view as MediaForge's
    built-in AniWorld cards. app.js owns openSeries(), queue and Auto-Sync. #}
 <script src="{{ url_for('static', filename='app.js') }}"></script>
-<script src="{{ url_for('anifilter_mediaforge.static', filename='anifilter.js') }}"></script>
+<script src="{{ url_for(module_id ~ '.static', filename='anifilter.js') }}"></script>
 {% endblock %}
