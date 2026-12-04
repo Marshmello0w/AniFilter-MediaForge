@@ -1,6 +1,7 @@
 name: Build and release
 
-# Push a tag like v1.0.4 to test, verify and publish that version.
+# Push a tag like v1.0.4 (main) or v1.0.4-dev (dev branch, pre-release) to test,
+# verify and publish that version.
 # Manual runs (Actions tab -> Run workflow) only test and verify; they never publish.
 on:
   push:
@@ -31,14 +32,14 @@ jobs:
 
       - name: Collect release files
         run: |
-          VERSION=$(python -c "import json;print(json.load(open('index-all.json'))['modules'][0]['version'])")
+          PACKAGE=$(python -c "import json;print(json.load(open('index-all.json'))['modules'][0]['download_url'])")
           mkdir -p release
-          cp "AniFilter-MediaForge-${VERSION}.mfmod" release/
-          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          cp "${PACKAGE}" release/
+          echo "PACKAGE=${PACKAGE%.mfmod}" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AniFilter-MediaForge-${{ env.VERSION }}
+          name: ${{ env.PACKAGE }}
           path: release/*.mfmod
           if-no-files-found: error
 
@@ -58,8 +59,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # v1.2.3-dev tags come from the dev branch (module id anifilter_mediaforge_dev):
+          # published as pre-release and never marked "Latest".
+          EXTRA=""
+          case "${{ github.ref_name }}" in
+            *-dev) EXTRA="--prerelease --latest=false" ;;
+          esac
           gh release create "${{ github.ref_name }}" release/*.mfmod \
             --repo "${{ github.repository }}" \
             --title "${{ github.ref_name }}" \
             --verify-tag \
-            --generate-notes
+            --generate-notes $EXTRA

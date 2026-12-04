@@ -57,3 +57,15 @@ GitHub Actions (`.github/workflows/release.yml`) führt dann die Tests aus, prü
 dass Tag, Modulversion, `index-all.json`, `SHA256SUMS.txt` und das eingecheckte
 `.mfmod` zusammenpassen und das Paket exakt dem Quellcode entspricht, und
 veröffentlicht anschließend das GitHub Release mit dem `.mfmod`.
+
+## Dev-Variante (Branch `dev`)
+
+Das offizielle MediaForge-Repository listet AniFilter unter derselben Modul-ID
+`anifilter_mediaforge`. MediaForge bevorzugt bei gleicher ID immer das offizielle
+Repository, deshalb gibt es auf dem Branch `dev` eine Variante mit der ID
+`anifilter_mediaforge_dev` („AniFilter (Dev)“). Sie ersetzt das offizielle Modul
+(gleiche Seite `/anifilter`), beide gleichzeitig installiert wird nicht unterstützt.
+
+- Repository-URL für MediaForge:
+  `https://raw.githubusercontent.com/Marshmello0w/AniFilter-MediaForge/dev`
+- Releases: Tag `v<version>-dev` auf dem Branch `dev` (GitHub Pre-Release).

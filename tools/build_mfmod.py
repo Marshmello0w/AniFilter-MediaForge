@@ -3,6 +3,11 @@
     python tools/build_mfmod.py                 # build dist/AniFilter-MediaForge-<version>.mfmod
     python tools/build_mfmod.py --check v1.0.4  # verify a release (used by GitHub Actions)
 
+The package folder and file name follow MODULE_ID: "anifilter_mediaforge" builds
+AniFilter-MediaForge-<v>.mfmod, the dev variant "anifilter_mediaforge_dev" (dev
+branch, tags v<version>-dev) builds AniFilter-MediaForge-Dev-<v>.mfmod. MediaForge
+requires the archive to hold exactly one folder named like the index "folder".
+
 --check makes sure that
   * the tag, MODULE_VERSION and index-all.json name the same version,
   * the .mfmod referenced by index-all.json is checked in, with the sha256 and
@@ -25,12 +30,29 @@ MODULE = ROOT / "anifilter_mediaforge"
 DATE_TIME = (2026, 1, 1, 0, 0, 0)
 
 
-def module_version() -> str:
+def _constant(name: str) -> str:
     text = (MODULE / "__init__.py").read_text(encoding="utf-8")
-    match = re.search(r'^MODULE_VERSION\s*=\s*"([^"]+)"', text, re.M)
+    match = re.search(rf'^{name}\s*=\s*"([^"]+)"', text, re.M)
     if not match:
-        raise SystemExit("MODULE_VERSION not found in anifilter_mediaforge/__init__.py")
+        raise SystemExit(f"{name} not found in anifilter_mediaforge/__init__.py")
     return match.group(1)
+
+
+def module_version() -> str:
+    return _constant("MODULE_VERSION")
+
+
+def module_id() -> str:
+    return _constant("MODULE_ID")
+
+
+def is_dev() -> bool:
+    return module_id().endswith("_dev")
+
+
+def package_name(version: str | None = None) -> str:
+    base = "AniFilter-MediaForge-Dev" if is_dev() else "AniFilter-MediaForge"
+    return f"{base}-{version or module_version()}.mfmod"
 
 
 def source_files() -> dict[str, bytes]:
@@ -38,7 +60,7 @@ def source_files() -> dict[str, bytes]:
     for path in sorted(MODULE.rglob("*")):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
-        name = path.relative_to(ROOT).as_posix()
+        name = f"{module_id()}/{path.relative_to(MODULE).as_posix()}"
         files[name] = path.read_bytes().replace(b"\r\n", b"\n")
     return files
 
@@ -60,13 +82,19 @@ def sha256(path: Path) -> str:
 def check(tag: str) -> Path:
     errors = []
     version = module_version()
-    if tag and tag.removeprefix("v") != version:
-        errors.append(f"tag {tag} does not match MODULE_VERSION {version}")
+    mid = module_id()
+    if tag:
+        if tag.endswith("-dev") != is_dev():
+            errors.append(f"tag {tag} does not fit MODULE_ID {mid} (-dev tags belong to the dev variant)")
+        if tag.removeprefix("v").removesuffix("-dev") != version:
+            errors.append(f"tag {tag} does not match MODULE_VERSION {version}")
 
     index = json.loads((ROOT / "index-all.json").read_text(encoding="utf-8"))
-    entry = next((m for m in index.get("modules", []) if m.get("id") == "anifilter_mediaforge"), None)
+    entry = next((m for m in index.get("modules", []) if m.get("id") == mid), None)
     if not entry:
-        raise SystemExit("index-all.json has no anifilter_mediaforge entry")
+        raise SystemExit(f"index-all.json has no {mid} entry")
+    if entry.get("folder") != mid:
+        errors.append(f"index-all.json folder {entry.get('folder')!r} != {mid!r}")
     if entry.get("version") != version:
         errors.append(f"index-all.json version {entry.get('version')} != MODULE_VERSION {version}")
 
@@ -74,19 +102,19 @@ def check(tag: str) -> Path:
     # it must offer the same package as index-all.json.
     reviewed = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
     reviewed_entry = next(
-        (m for m in reviewed.get("modules", []) if m.get("id") == "anifilter_mediaforge"), None
+        (m for m in reviewed.get("modules", []) if m.get("id") == mid), None
     )
     if not reviewed_entry:
-        errors.append("index.json has no anifilter_mediaforge entry")
+        errors.append(f"index.json has no {mid} entry")
     else:
-        for key in ("version", "download_url", "sha256", "size"):
+        for key in ("folder", "version", "download_url", "sha256", "size"):
             if reviewed_entry.get(key) != entry.get(key):
                 errors.append(
                     f"index.json {key} {reviewed_entry.get(key)!r} != index-all.json {entry.get(key)!r}"
                 )
 
     package = ROOT / entry.get("download_url", "")
-    expected_name = f"AniFilter-MediaForge-{version}.mfmod"
+    expected_name = package_name(version)
     if package.name != expected_name:
         errors.append(f"index-all.json download_url {package.name} != {expected_name}")
     if not package.is_file():
@@ -126,7 +154,7 @@ def main() -> None:
     if args.check is not None:
         check(args.check)
         return
-    out = args.out or ROOT / "dist" / f"AniFilter-MediaForge-{module_version()}.mfmod"
+    out = args.out or ROOT / "dist" / package_name()
     build(out)
     print(f"built {out} sha256={sha256(out)} size={out.stat().st_size}")
 
